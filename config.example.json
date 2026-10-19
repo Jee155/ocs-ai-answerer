@@ -1,0 +1,41 @@
+{
+  "_说明": [
+    "这是配置文件模板。请复制为 config.json 后再填写你的真实 API Key。",
+    "config.json 已在 .gitignore 中，不会被提交或分享出去，请勿把 Key 贴到聊天/群聊里。",
+    "复制命令（在项目目录下执行）： copy config.example.json config.json"
+  ],
+
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8788
+  },
+
+  "api": {
+    "baseUrl": "https://api.deepseek.com",
+    "apiKey": "在这里填入你的 DeepSeek API Key",
+    "model": "deepseek-flash",
+    "thinking": false,
+    "jsonOutput": true,
+    "maxTokens": 1024,
+    "timeoutMs": 50000,
+    "imageDetail": "original"
+  },
+
+  "answer": {
+    "maxAttempts": 2,
+    "requireVerified": true
+  },
+
+  "cache": {
+    "enabled": true,
+    "file": "data/cache.json",
+    "ttlHours": 72
+  },
+
+  "logging": {
+    "enabled": true,
+    "dir": "data/logs",
+    "logQuestions": true,
+    "saveImages": false
+  }
+}

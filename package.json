@@ -1,0 +1,38 @@
+{
+  "name": "ocs-deepseek-answerer",
+  "version": "1.0.0",
+  "description": "用 DeepSeek API 代替题库，为 OCS 网课助手提供自动答题能力的本地中转服务（零依赖、支持图片题、带答案自检）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node selftest.js",
+    "test:offline": "node test.js",
+    "test:e2e": "node selftest.js",
+    "verify": "node verify-api.js",
+    "diagnose": "node diagnose.js",
+    "gen-config": "node gen-ocs-config.js"
+  },
+  "keywords": [
+    "ocs",
+    "ocsjs",
+    "deepseek",
+    "userscript",
+    "auto-answer",
+    "tampermonkey",
+    "scriptcat",
+    "网课",
+    "自动答题",
+    "题库"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "repository": {
+    "type": "git"
+  },
+  "private": false
+}

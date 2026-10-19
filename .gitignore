@@ -1,0 +1,20 @@
+# 含 API Key，绝对不要提交或外发
+config.json
+
+# 运行期数据（缓存与日志）
+data/
+
+# 生成的 OCS 题库配置（含本机端口，按需保留）
+ocs-config.json
+ocs-config.simple.json
+
+# Node 相关
+node_modules/
+npm-debug.log*
+*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
