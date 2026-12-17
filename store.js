@@ -12,7 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = __dirname;
+// 桌面版由主进程指定独立数据目录，源码版保持原有目录。
+const ROOT = process.env.OCS_DATA_DIR || __dirname;
 
 const DEFAULT_CONFIG = {
   server: {

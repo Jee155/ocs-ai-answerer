@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node selftest.js",
+    "desktop": "electron desktop/main.cjs",
+    "build:portable": "node desktop/prepare-runtime.cjs && electron-builder --win portable --x64",
+    "test": "node gen-ocs-config.js && node test.js && node selftest.js",
     "test:offline": "node test.js",
     "test:e2e": "node selftest.js",
     "verify": "node verify-api.js",
@@ -29,8 +31,53 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "dependencies": {},
-  "devDependencies": {},
+  "devDependencies": {
+    "@openai/codex": "0.178.0",
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.ocsai.desktop",
+    "productName": "OCS AI Desktop",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**",
+      "server.js",
+      "answerer.js",
+      "store.js",
+      "ocs-match.js",
+      "codex-provider.js",
+      "LICENSE",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "desktop/main.cjs"
+    },
+    "extraResources": [
+      {
+        "from": "runtime/codex",
+        "to": "codex"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "OCS-AI-Desktop-${version}-portable.exe"
+    }
+  },
   "repository": {
     "type": "git"
   },

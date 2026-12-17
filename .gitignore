@@ -10,6 +10,11 @@ ocs-config.simple.json
 
 # Node 相关
 node_modules/
+dist/
+runtime/
+OCS-Data/
+.smoke-data/
+.release-test/
 npm-debug.log*
 *.log
 

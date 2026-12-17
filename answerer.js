@@ -142,8 +142,9 @@ function httpPostJson(urlString, headers, bodyObject, timeoutMs) {
         ),
       },
       (res) => {
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
+        const chunks = [];let size=0;
+        res.on('error',reject);
+        res.on('data', (c) => {size+=c.length;if(size>4*1024*1024){req.destroy(new Error('模型响应超过 4MB'));return;}chunks.push(c);});
         res.on('end', () => {
           const text = Buffer.concat(chunks).toString('utf8');
           resolve({ status: res.statusCode, ok: res.statusCode >= 200 && res.statusCode < 300, text });
@@ -151,9 +152,9 @@ function httpPostJson(urlString, headers, bodyObject, timeoutMs) {
       }
     );
 
-    req.setTimeout(timeoutMs, () => {
-      req.destroy(new Error(`请求超时（${timeoutMs}ms）`));
-    });
+    // 硬截止时间：持续收到少量数据也不能无限延长 OCS 的等待时间。
+    const timer = setTimeout(() => req.destroy(new Error(`请求超时（${timeoutMs}ms）`)), timeoutMs);
+    req.on('close',()=>clearTimeout(timer));
     req.on('error', reject);
     req.write(payload);
     req.end();
@@ -308,7 +309,9 @@ async function callDeepSeek(config, env, extraInstruction) {
  */
 async function answerQuestion(config, env, log, deps) {
   const logger = log || { info() {}, warn() {} };
-  const callModel = (deps && deps.callModel) || callDeepSeek;
+  const callModel = (deps && deps.callModel) || (config.api?.provider === 'codex'
+    ? (conf, question, extra) => require('./codex-provider').callCodex(conf, question, extra)
+    : callDeepSeek);
   const be = (config.answer || {});
   const maxAttempts = Math.max(1, Number(be.maxAttempts || 2));
   const requireVerified = be.requireVerified !== false;
@@ -316,11 +319,15 @@ async function answerQuestion(config, env, log, deps) {
   const attempts = [];
   let extraInstruction = '';
   let last = null;
+  const deadline = Date.now() + 54000;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let call;
     try {
-      call = await callModel(config, env, extraInstruction);
+      const remaining = deadline-Date.now();
+      if(remaining<1000)break;
+      const attemptConfig={...config,api:{...config.api,timeoutMs:Math.min(config.api?.timeoutMs||50000,remaining)}};
+      call = await callModel(attemptConfig, env, extraInstruction);
     } catch (e) {
       attempts.push({ attempt, error: e.message });
       logger.warn(`  第 ${attempt} 次调用失败: ${e.message}`);

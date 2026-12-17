@@ -210,12 +210,7 @@ async function httpProbe(url, options, timeoutMs) {
     handler: HANDLER,
   }];
 
-// OCS 调用 handler 时只传一个参数（源码：responseHandler(responseData)），
-// 所以题目由服务端在响应里一并返回（title 字段），handler 不能访问 env。
-const HANDLER = 'return (res) => (res && res.answer) ? [res.title, res.answer] : undefined';
-
-let problems = [];
-let notes = [];  console.log(JSON.stringify(template, null, 2).split('\n').map((l) => '  ' + l).join('\n'));
+  console.log(JSON.stringify(template, null, 2).split('\n').map((l) => '  ' + l).join('\n'));
   console.log('');
 
   console.log('  ⚠️  常见的 404 / 连接失败原因（按出现概率排序）：');

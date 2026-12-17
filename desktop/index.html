@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>OCS 智能答题助手</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">O</div><div>OCS 助手<small>智能答题 · 桌面控制台</small></div></div>
+    <nav aria-label="页面导航">
+      <a class="nav-link active" href="#overview">◈ <span>服务概览</span></a>
+      <a class="nav-link" href="#configuration">⚙ <span>模型配置</span></a>
+      <a class="nav-link" href="#activity">≡ <span>运行日志</span></a>
+      <a class="nav-link" href="#cache-section">▤ <span>答案缓存</span></a>
+    </nav>
+    <div class="sidebar-footer"><span class="small-dot"></span> 本地服务 · 配置保存在本机<small id="data-directory">正在获取数据目录…</small><button type="button" id="open-data" class="sidebar-button">打开数据目录 ↗</button></div>
+  </aside>
+  <main>
+    <header id="overview" class="page-header"><div><div class="eyebrow">WORKSPACE / DASHBOARD</div><h1>服务控制台</h1><p>连接你的模型，让学习更高效。</p></div><div class="header-actions"><span id="sync-status" class="muted">正在连接…</span><button id="refresh-state" type="button" class="button secondary">刷新状态</button></div></header>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="status-grid" aria-label="服务状态">
+      <article class="status-card"><div class="card-label">服务状态 <span id="running-dot" class="status-dot"></span></div><strong id="running-status">等待连接</strong><small id="ownership-status">首次打开不会自动启动服务</small></article>
+      <article class="status-card"><div class="card-label">健康检查 <span class="mini-icon">↗</span></div><strong id="health-status">—</strong><small id="port-status">本地监听端口 —</small></article>
+      <article class="status-card"><div class="card-label">当前模型 <span class="mini-icon">✦</span></div><strong id="model-status" class="model-value">—</strong><small id="provider-status">正在读取配置</small></article>
+    </section>
+    <section class="service-toolbar panel"><div><h2>本地答题服务</h2><p id="service-description">配置保存后，手动启动服务。</p></div><div class="button-row"><button type="button" id="test-connection" class="button secondary">测试连接</button><button type="button" id="stop-service" class="button danger" disabled>停止服务</button><button type="button" id="start-service" class="button primary" disabled>▶ 启动服务</button></div></section>
+    <section id="test-result" class="test-result panel" hidden aria-live="polite"><h3 id="test-title">连接测试</h3><p id="test-message"></p></section>
+    <section class="content-grid">
+      <section id="configuration" class="panel configuration"><div class="section-heading"><div><h2>模型配置</h2><p>选择提供商，配置你的答题模型。</p></div><span id="dirty-status" class="pill">已保存</span></div>
+        <form id="config-form" novalidate>
+          <div class="provider-switch" role="group" aria-label="模型提供商"><button type="button" data-provider="deepseek" class="provider-option selected" aria-pressed="true">DeepSeek API</button><button type="button" data-provider="codex" class="provider-option" aria-pressed="false">OpenAI Codex</button></div>
+          <div class="field"><label for="server-port">服务端口</label><input id="server-port" name="port" type="number" min="1024" max="65535" required placeholder="例如 8080"><small>端口范围 1024–65535，保存后请查看服务状态。</small></div>
+          <div id="deepseek-fields">
+            <div class="field"><label for="base-url">API 地址</label><input id="base-url" name="baseUrl" type="url" placeholder="https://api.deepseek.com" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><div class="label-row"><label for="api-model">模型</label><button type="button" id="load-models" class="text-button">获取模型列表 ↻</button></div><input id="api-model" name="model" list="model-list" placeholder="deepseek-flash，也可输入自定义模型" autocomplete="off" spellcheck="false"><datalist id="model-list"><option value="deepseek-flash"></option><option value="deepseek-v4-pro"></option></datalist><small id="models-hint">可从建议列表选择，也可直接输入模型名称。</small></div>
+            <div class="field"><label for="api-key">API Key <span id="key-status" class="muted">未设置</span></label><input id="api-key" name="apiKey" type="password" placeholder="输入 API Key" autocomplete="new-password" spellcheck="false"><small>密钥仅用于保存；留空保留已有密钥，现存密钥不会回显。</small></div>
+            <label class="toggle-row" for="thinking"><span><b>深度思考</b><small>使用模型支持的思考能力</small></span><input id="thinking" name="thinking" type="checkbox" role="switch"></label>
+          </div>
+          <div id="codex-fields" hidden>
+            <div class="codex-account"><div class="label-row"><b>ChatGPT 账号</b><span id="codex-account-status" class="pill">读取中</span></div><p id="codex-version">正在检查 Codex 安装状态…</p><div class="button-row"><button type="button" id="codex-login" class="button secondary">登录 Codex</button><button type="button" id="codex-status" class="text-button">检查登录状态</button></div><small>Codex 使用符合条件的 ChatGPT 订阅登录。ChatGPT 订阅不等于 API 余额，API Key 与订阅登录相互独立。</small></div>
+            <div id="codex-login-panel" class="device-auth" hidden>
+              <div class="label-row"><b id="codex-login-title">Codex 设备码登录</b></div>
+              <p id="codex-login-hint">正在向 OpenAI 请求一次性设备码…</p>
+              <div class="device-code-row"><code id="codex-login-code" class="device-code">等待中…</code><button type="button" id="codex-copy-code" class="button secondary">复制验证码</button></div>
+              <div class="button-row"><button type="button" id="codex-open-login" class="button primary">打开登录页面</button><button type="button" id="codex-copy-url" class="text-button">复制登录链接</button></div>
+              <small>在打开的登录页面中输入上面的验证码，使用你自己的 ChatGPT 账户完成登录（验证码 15 分钟内有效）。页面会自动回到已登录状态。</small>
+            </div>
+            <div class="field"><div class="label-row"><label for="codex-model">Codex 模型</label><button type="button" id="load-codex-models" class="text-button">获取建议模型 ↻</button></div><input id="codex-model" name="codexModel" list="codex-model-list" placeholder="输入模型名称或从列表选择" spellcheck="false"><datalist id="codex-model-list"><option value="gpt-6.1-sol"></option><option value="gpt-6.2-sol"></option></datalist><small id="codex-models-hint">Codex 建议模型 ID，尚未由当前账户验证；可手动输入模型名称。</small></div>
+            <div class="field"><label for="reasoning-effort">推理强度</label><select id="reasoning-effort" name="reasoningEffort"><option value="">默认</option><option value="minimal">极低 · minimal</option><option value="low">低 · low</option><option value="medium">中 · medium</option><option value="high">高 · high</option><option value="xhigh">极高 · xhigh</option></select></div>
+          </div>
+          <label class="toggle-row" for="cache-enabled"><span><b>答案缓存</b><small>复用历史答案，减少重复请求</small></span><input id="cache-enabled" name="cacheEnabled" type="checkbox" role="switch"></label>
+          <div class="form-footer"><span id="save-hint" class="muted">配置仅在点击保存时写入。</span><button type="submit" id="save-config" class="button primary" disabled>保存配置</button></div>
+        </form>
+      </section>
+      <div class="right-column">
+        <section class="panel integration"><div class="section-heading"><div><h2>连接 OCS</h2><p>将本地服务配置导入脚本。</p></div><span class="icon-tile">↗</span></div><p class="integration-copy">保存并启动服务后，复制 OCS 配置到脚本的自定义题库设置中。</p><button type="button" id="copy-config" class="button secondary full-width">复制 OCS 配置</button></section>
+        <section id="activity" class="panel logs-panel"><div class="section-heading"><div><h2>运行日志</h2><p>仅展示后端返回的运行记录。</p></div><span id="log-count" class="pill">0 条</span></div><div id="logs" class="logs" role="log" aria-label="运行日志" aria-live="off"><p class="empty-state">暂无运行日志</p></div><label class="follow-logs"><input id="follow-logs" type="checkbox" checked> 自动滚动至最新</label></section>
+      </div>
+    </section>
+    <section id="cache-section" class="panel cache-panel"><div class="section-heading"><div><h2>答案缓存 <span id="cache-count" class="pill">—</span></h2><p>展示持久化缓存快照，运行中约每 30 秒更新；刷新不会中断服务。</p></div><div class="button-row"><button type="button" id="refresh-cache" class="button secondary">刷新缓存</button><button type="button" id="clear-cache" class="button danger">清空缓存</button></div></div><div class="cache-search"><input id="cache-search" type="search" aria-label="搜索缓存" placeholder="搜索题目或答案…"></div><div id="cache-list" class="cache-list"><p class="empty-state">正在加载缓存…</p></div></section>
+    <footer class="page-footer">OCS 智能答题助手 <span>配置变更请保存 · 服务由你掌控</span></footer>
+  </main>
+  <dialog id="clear-dialog"><h2>清空全部缓存？</h2><p>所有已缓存的题目与答案将被删除，此操作不可撤销。</p><div class="button-row"><button type="button" id="cancel-clear" class="button secondary">取消</button><button type="button" id="confirm-clear" class="button danger">确认清空</button></div></dialog>
+</body>
+</html>

@@ -19,6 +19,8 @@
 - 🩺 **自带诊断**：`diagnose.cmd` 一键逐环排查"连不上"的问题
 
 > 本项目与 OCS 官方无关，也不是题库。它只是一个把 DeepSeek 包装成 OCS「题库接口」的本地代理。
+>
+> 🖥️ **想要图形界面 / 可切换 OpenAI Codex（GPT）订阅模型？** 见 [DESKTOP.md](DESKTOP.md)（Windows 便携 EXE）。
 
 ---
 

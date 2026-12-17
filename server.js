@@ -183,7 +183,7 @@ function makeOfflineModel() {
 const offlineModel = config.offline === true ? makeOfflineModel() : null;
 
 async function handleAnswer(env) {
-  const cacheKey = AnswerCache.keyOf(env);
+  const cacheKey = AnswerCache.keyOf({ ...env, type: `${config.api.provider || 'deepseek'}:${config.api.model}:${env.type}` });
   const isImageQ = env.images.length > 0;
 
   // 1. 查缓存
@@ -265,7 +265,7 @@ const server = http.createServer(async (req, res) => {
 
   // ---------- 健康检查 ----------
   if (route === '/health' && req.method === 'GET') {
-    const keyOk = !isPlaceholderKey(config.api.apiKey);
+    const keyOk = (config.api.provider === 'codex' || !isPlaceholderKey(config.api.apiKey));
     const offline = config.offline === true;
     sendJson(res, 200, {
       status: offline ? 'offline_mode' : (keyOk ? 'ready' : 'need_api_key'),
@@ -359,7 +359,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (config.offline !== true && isPlaceholderKey(config.api.apiKey)) {
+    if (config.offline !== true && config.api.provider !== 'codex' && isPlaceholderKey(config.api.apiKey)) {
       stats.errors++;
       const msg = `尚未填入有效的 DeepSeek API Key，请编辑 ${config.__configPath}`;
       stats.lastError = msg;
@@ -505,26 +505,30 @@ if (argValue('--port')) {
   }
 }
 const port = Number(config.server.port || 8788);
-const keyOk = !isPlaceholderKey(config.api.apiKey);
+const keyOk = (config.api.provider === 'codex' || !isPlaceholderKey(config.api.apiKey));
 
 server.listen(port, host, () => {
   const width = 74;
   const line = '='.repeat(width);
   console.log('\n' + line);
-  console.log(' OCS ↔ DeepSeek 本地中转服务');
+  console.log(' OCS AI 本地中转服务');
   console.log(line);
   console.log(` 监听地址   : http://${host}:${port}`);
   console.log(` 答题接口   : http://${host}:${port}/ocs      <-- OCS 题库配置填这个`);
   console.log(` 健康检查   : http://${host}:${port}/health    <-- 浏览器打开可看状态`);
   console.log(` 配置文件   : ${config.__configPath}${config.__configExists ? '' : '（不存在，正在用默认值）'}`);
   console.log(` 模型       : ${config.api.model}`);
-  console.log(` 思考模式   : ${config.api.thinking === true ? '开启（较慢较贵）' : '关闭（非思考模式，推荐）'}`);
-  console.log(` JSON 输出   : ${config.api.jsonOutput === false ? '关闭' : '开启'}`);
+  if (config.api.provider === 'codex') {
+    console.log(' 提供商     : OpenAI Codex 订阅（独立 CLI 登录）');
+  } else {
+    console.log(` 思考模式   : ${config.api.thinking === true ? '开启（较慢较贵）' : '关闭（非思考模式，推荐）'}`);
+    console.log(` JSON 输出   : ${config.api.jsonOutput === false ? '关闭' : '开启'}`);
+  }
   console.log(` 答案自检   : ${config.answer.requireVerified === false ? '关闭' : '开启（不通过会重问一次）'}`);
   console.log(` 缓存       : ${cache.enabled ? `开启，已有 ${cache.stats().size} 条` : '关闭'}`);
   console.log(` 日志       : ${logger.enabled ? logger.dir : '关闭'}`);
   if (config.offline === true) {
-    console.log(' ⚙️  离线模式已开启：不会调用 DeepSeek，仅返回固定答案（测试用）');
+    console.log(' ⚙️  离线模式已开启：不会调用任何模型，仅返回固定答案（测试用）');
   }
   console.log(line);
   if (!keyOk) {
@@ -532,6 +536,8 @@ server.listen(port, host, () => {
     console.log(`     请编辑：${config.__configPath}`);
     console.log('     把 "apiKey": "" 改成你的真实 Key，然后重启本服务。');
     console.log('     服务现在可以启动，但收到题目时不会作答（会返回空答案）。');
+  } else if (config.api.provider === 'codex') {
+    console.log(' ✅ Codex 订阅模式，服务就绪。');
   } else {
     console.log(' ✅ API Key 已配置，服务就绪。');
   }
@@ -568,6 +574,8 @@ function shutdown(signal) {
   });
   setTimeout(() => process.exit(0), 1500).unref();
 }
+// Electron utilityProcess 通过私有消息通道请求保存后退出。
+if(process.parentPort)process.parentPort.on('message',({data})=>{if(data==='shutdown')shutdown('桌面停服');});
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('uncaughtException', (e) => {
