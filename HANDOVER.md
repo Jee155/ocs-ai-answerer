@@ -24,7 +24,7 @@
 E:\工程文档\ocs-deepseek-answerer
 ```
 
-- GitHub：<https://github.com/jzq1557/ocs-deepseek-answerer>
+- GitHub：<https://github.com/Jee155/ocs-ai-answerer>（原名 ocs-deepseek-answerer，已更名）
 - 公共仓库，MIT 协议。
 - 当前分支 `main`，基线提交 `f3c942e`。
 - **本轮修改未提交、未推送**。不要根据以前发布请求推定本轮也允许提交。

@@ -1,26 +1,31 @@
-# OCS × DeepSeek 本地答题服务
+# OCS AI 答题助手
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-blue.svg)](package.json)
 [![DeepSeek](https://img.shields.io/badge/DeepSeek-deepseek--flash-4B6EF5.svg)](https://api-docs.deepseek.com/)
+[![OpenAI Codex](https://img.shields.io/badge/OpenAI-Codex-10A37F.svg)](https://learn.chatgpt.com/docs/codex/cli.md)
 
-用 **DeepSeek API 代替题库**，给 [OCS 网课助手](https://docs.ocsjs.com/) 提供自动答题能力的**本地中转服务**。
+用**大模型代替题库**，给 [OCS 网课助手](https://docs.ocsjs.com/) 提供自动答题能力的**本地中转服务 + Windows 桌面应用**。支持两种模型来源，可在界面中随时切换：
+
+- **DeepSeek API**（API Key 接入，如 `deepseek-flash`）
+- **OpenAI Codex**（使用你自己的 ChatGPT/Codex 订阅，通过官方 Codex CLI 登录）
 
 不用买题库、不用配订阅链接，把题目交给大模型来答。
 
 **核心特性：**
 
-- 🪶 **零依赖**：只用 Node.js 内置模块，不需要 `npm install`，下载即用
+- 🪶 **零依赖（服务核心）**：中转服务只用 Node.js 内置模块，不需要 `npm install`
+- 🖥️ **图形化桌面版**：Windows 便携 EXE，服务启停、模型切换、日志、缓存管理一目了然
 - 🖼️ **支持图片题**：`deepseek-flash` 原生多模态，题干里的图片直接喂给模型（不需要自己装 OCR）
 - 🛡️ **答案自检**：返回前用**从 OCS 源码移植的真实匹配算法**验算，不通过就自动重问，仍不通过就放弃——**宁可漏答，绝不填错**
-- 💰 **省额度**：相同题目命中本地缓存，不重复请求 API
+- 💰 **省额度**：相同题目命中本地缓存，不重复请求模型
 - 🔍 **可追溯**：每题问答都有结构化日志，低置信度的题单独记录，方便事后核对
 - 🩺 **自带诊断**：`diagnose.cmd` 一键逐环排查"连不上"的问题
 
-> 本项目与 OCS 官方无关，也不是题库。它只是一个把 DeepSeek 包装成 OCS「题库接口」的本地代理。
+> 本项目与 OCS 官方无关，也不是题库。它只是一个把大模型包装成 OCS「题库接口」的本地代理。
 >
-> 🖥️ **想要图形界面 / 可切换 OpenAI Codex（GPT）订阅模型？** 见 [DESKTOP.md](DESKTOP.md)（Windows 便携 EXE）。
+> 🖥️ **桌面版（含 Codex 订阅登录）使用说明**见 [DESKTOP.md](DESKTOP.md)。
 
 ---
 
@@ -495,7 +500,7 @@ else if (blankCount === 1) return { finish: true, answers: [ans.join(" ")] };
 ```
 MIT License
 
-Copyright (c) 2026 ocs-deepseek-answerer contributors
+Copyright (c) 2026 ocs-ai-answerer contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -1,7 +1,7 @@
 {
-  "name": "ocs-deepseek-answerer",
+  "name": "ocs-ai-answerer",
   "version": "1.0.0",
-  "description": "用 DeepSeek API 代替题库，为 OCS 网课助手提供自动答题能力的本地中转服务（零依赖、支持图片题、带答案自检）",
+  "description": "OCS 自动答题：本地中转服务 + Windows 桌面应用，支持 DeepSeek API 与 OpenAI Codex 订阅模型切换、图片题与答案自检",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -18,6 +18,10 @@
     "ocs",
     "ocsjs",
     "deepseek",
+    "codex",
+    "openai",
+    "gpt",
+    "electron",
     "userscript",
     "auto-answer",
     "tampermonkey",
@@ -79,7 +83,8 @@
     }
   },
   "repository": {
-    "type": "git"
+    "type": "git",
+    "url": "https://github.com/Jee155/ocs-ai-answerer.git"
   },
   "private": false
 }
